@@ -1,0 +1,26 @@
+.b4m-dash { padding: var(--padding-md) 0; }
+.b4m-dash .b4m-banner { display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+	padding: 10px 14px; border-radius: var(--border-radius-md); background: var(--subtle-fg); margin-bottom: 16px; font-size: var(--text-sm); }
+.b4m-dash .b4m-banner .pill { padding: 2px 10px; border-radius: 999px; background: var(--bg-color); border: 1px solid var(--border-color); }
+.b4m-dash .b4m-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.b4m-dash .b4m-kpi { border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: 14px 16px;
+	background: var(--card-bg); cursor: pointer; transition: border-color .15s; }
+.b4m-dash .b4m-kpi:hover { border-color: var(--gray-400); }
+.b4m-dash .b4m-kpi .label { color: var(--text-muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .04em; }
+.b4m-dash .b4m-kpi .value { font-size: 26px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.b4m-dash .b4m-kpi .hint { color: var(--text-muted); font-size: var(--text-xs); margin-top: 2px; }
+.b4m-dash .b4m-kpi.warn .value { color: var(--orange-600); }
+.b4m-dash .b4m-kpi.bad .value { color: var(--red-600); }
+.b4m-dash .b4m-kpi.good .value { color: var(--green-600); }
+.b4m-dash .b4m-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 991px) { .b4m-dash .b4m-grid { grid-template-columns: 1fr; } }
+.b4m-dash .b4m-card { border: 1px solid var(--border-color); border-radius: var(--border-radius-md); background: var(--card-bg); overflow: hidden; }
+.b4m-dash .b4m-card h6 { margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--border-color); font-weight: 600; display: flex; justify-content: space-between; }
+.b4m-dash .b4m-card .body { padding: 8px 16px 12px; }
+.b4m-dash table { width: 100%; font-size: var(--text-sm); }
+.b4m-dash table th { color: var(--text-muted); font-weight: 500; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+.b4m-dash table td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--subtle-fg); vertical-align: top; }
+.b4m-dash table tr:last-child td { border-bottom: 0; }
+.b4m-dash .num { text-align: right; font-variant-numeric: tabular-nums; }
+.b4m-dash .empty { color: var(--text-muted); padding: 16px 0; text-align: center; font-size: var(--text-sm); }
+.b4m-dash .err { color: var(--red-600); font-size: var(--text-xs); }

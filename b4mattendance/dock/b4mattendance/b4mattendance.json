@@ -1,0 +1,47 @@
+{
+ "app": "b4mattendance",
+ "creation": "2026-12-07 15:37:06.932127",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "scan-face",
+   "link_to": "Biometric Hub",
+   "link_type": "Sidebar",
+   "title": "Biometric Hub"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "monitor-smartphone",
+   "link_to": "Biometric Devices",
+   "link_type": "Sidebar",
+   "title": "Biometric Devices"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "cloud",
+   "link_to": "Central Attendance",
+   "link_type": "Sidebar",
+   "title": "Central Attendance"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "settings",
+   "link_to": "Biometric Setup",
+   "link_type": "Sidebar",
+   "title": "Biometric Setup"
+  }
+ ],
+ "modified": "2026-12-07 15:37:06.932127",
+ "modified_by": "Administrator",
+ "name": "b4mattendance",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}

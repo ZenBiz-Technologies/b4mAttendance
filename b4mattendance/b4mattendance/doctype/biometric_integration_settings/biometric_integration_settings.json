@@ -1,0 +1,396 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "general_section",
+  "enabled",
+  "collection_mode",
+  "punch_sync_interval",
+  "column_break_gen",
+  "initial_sync_from",
+  "last_central_sync",
+  "last_central_status",
+  "central_section",
+  "central_provider",
+  "api_base_url",
+  "api_key",
+  "client_platform",
+  "column_break_central",
+  "lookback_days",
+  "central_timezone",
+  "branch_filter",
+  "break_punch_handling",
+  "generic_section",
+  "auth_header_name",
+  "auth_scheme",
+  "generic_employee_key",
+  "column_break_generic",
+  "punches_path",
+  "employees_path",
+  "status_path",
+  "webhook_section",
+  "enable_webhook",
+  "webhook_token",
+  "webhook_employee_key",
+  "column_break_webhook",
+  "webhook_help",
+  "employee_section",
+  "push_employees_to_central",
+  "push_employees_to_devices",
+  "column_break_emp",
+  "salarybox_auto_employee_id",
+  "default_dial_code",
+  "sync_branch",
+  "sync_department",
+  "rules_section",
+  "repeat_window_minutes",
+  "open_shift_limit_hours",
+  "max_retries",
+  "column_break_rules",
+  "log_retention_days",
+  "punch_retention_days",
+  "shift_section",
+  "shift_mappings"
+ ],
+ "fields": [
+  {
+   "fieldname": "general_section",
+   "fieldtype": "Section Break",
+   "label": "General"
+  },
+  {
+   "default": "0",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enable Biometric Integration"
+  },
+  {
+   "default": "Both",
+   "description": "Central API: pull from the central attendance application. Direct Devices: read each ZKTeco device. Both: do both.",
+   "fieldname": "collection_mode",
+   "fieldtype": "Select",
+   "label": "Punch Collection",
+   "options": "Central API\nDirect Devices\nBoth"
+  },
+  {
+   "default": "15",
+   "fieldname": "punch_sync_interval",
+   "fieldtype": "Int",
+   "label": "Central Sync Interval (Minutes)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_gen",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "On the first central pull, read punches from this date.",
+   "fieldname": "initial_sync_from",
+   "fieldtype": "Date",
+   "label": "Initial Sync From"
+  },
+  {
+   "fieldname": "last_central_sync",
+   "fieldtype": "Datetime",
+   "label": "Last Central Sync",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_central_status",
+   "fieldtype": "Data",
+   "label": "Last Central Status",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.collection_mode!=\"Direct Devices\"",
+   "fieldname": "central_section",
+   "fieldtype": "Section Break",
+   "label": "Central Attendance Application"
+  },
+  {
+   "default": "SalaryBox",
+   "fieldname": "central_provider",
+   "fieldtype": "Select",
+   "label": "Central Provider",
+   "options": "SalaryBox\nGeneric REST"
+  },
+  {
+   "description": "SalaryBox: https://api.salaryboxapp.com/v2/customer/v1 (used when empty).",
+   "fieldname": "api_base_url",
+   "fieldtype": "Data",
+   "label": "API Base URL"
+  },
+  {
+   "description": "SalaryBox: create a key in SalaryBox web > API key management. Stored encrypted, never logged.",
+   "fieldname": "api_key",
+   "fieldtype": "Password",
+   "label": "API Key / Token",
+   "length": 500
+  },
+  {
+   "default": "ERPNext",
+   "description": "Sent as the Client-Platform header.",
+   "fieldname": "client_platform",
+   "fieldtype": "Data",
+   "label": "Client Platform"
+  },
+  {
+   "fieldname": "column_break_central",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "2",
+   "description": "Each pull re-reads this many days before the last sync, to catch late punches.",
+   "fieldname": "lookback_days",
+   "fieldtype": "Int",
+   "label": "Lookback Days",
+   "non_negative": 1
+  },
+  {
+   "description": "Only for timestamps without an offset, e.g. Asia/Kolkata. Empty = site time zone.",
+   "fieldname": "central_timezone",
+   "fieldtype": "Data",
+   "label": "Central App Time Zone"
+  },
+  {
+   "depends_on": "eval:doc.central_provider==\"SalaryBox\"",
+   "description": "Optional. One exact branch name per line; empty = all branches.",
+   "fieldname": "branch_filter",
+   "fieldtype": "Small Text",
+   "label": "SalaryBox Branches"
+  },
+  {
+   "default": "Ignore",
+   "fieldname": "break_punch_handling",
+   "fieldtype": "Select",
+   "label": "Break Punches",
+   "options": "Ignore\nRecord as OUT/IN"
+  },
+  {
+   "depends_on": "eval:doc.collection_mode!=\"Direct Devices\" && doc.central_provider==\"Generic REST\"",
+   "fieldname": "generic_section",
+   "fieldtype": "Section Break",
+   "label": "Generic REST API"
+  },
+  {
+   "default": "Authorization",
+   "fieldname": "auth_header_name",
+   "fieldtype": "Data",
+   "label": "Auth Header"
+  },
+  {
+   "default": "Bearer",
+   "description": "Prefix before the token; empty for none.",
+   "fieldname": "auth_scheme",
+   "fieldtype": "Data",
+   "label": "Auth Scheme"
+  },
+  {
+   "default": "Attendance Device ID",
+   "fieldname": "generic_employee_key",
+   "fieldtype": "Select",
+   "label": "employee_id Means",
+   "options": "Attendance Device ID\nEmployee ID"
+  },
+  {
+   "fieldname": "column_break_generic",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "/attendance/punches",
+   "fieldname": "punches_path",
+   "fieldtype": "Data",
+   "label": "Punches Path"
+  },
+  {
+   "default": "/employees",
+   "fieldname": "employees_path",
+   "fieldtype": "Data",
+   "label": "Employees Path"
+  },
+  {
+   "default": "/sync/status",
+   "fieldname": "status_path",
+   "fieldtype": "Data",
+   "label": "Status Path"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "webhook_section",
+   "fieldtype": "Section Break",
+   "label": "Webhook (Central App Pushes Punches)"
+  },
+  {
+   "fieldname": "enable_webhook",
+   "fieldtype": "Check",
+   "label": "Enable Webhook"
+  },
+  {
+   "depends_on": "enable_webhook",
+   "fieldname": "webhook_token",
+   "fieldtype": "Password",
+   "label": "Webhook Token",
+   "length": 200
+  },
+  {
+   "default": "Attendance Device ID",
+   "depends_on": "enable_webhook",
+   "fieldname": "webhook_employee_key",
+   "fieldtype": "Select",
+   "label": "employee_id Means",
+   "options": "Attendance Device ID\nEmployee ID\nSalaryBox ID"
+  },
+  {
+   "fieldname": "column_break_webhook",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "enable_webhook",
+   "fieldname": "webhook_help",
+   "fieldtype": "HTML",
+   "label": "Webhook Help"
+  },
+  {
+   "fieldname": "employee_section",
+   "fieldtype": "Section Break",
+   "label": "Employee Master Sync"
+  },
+  {
+   "description": "Create/update staff in the central application when an Employee changes.",
+   "fieldname": "push_employees_to_central",
+   "fieldtype": "Check",
+   "label": "Push Employees to Central App"
+  },
+  {
+   "description": "Add/rename/remove users on devices marked 'Push Employees to This Device'.",
+   "fieldname": "push_employees_to_devices",
+   "fieldtype": "Check",
+   "label": "Push Employees to Devices"
+  },
+  {
+   "fieldname": "column_break_emp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Tick if SalaryBox generates employee IDs itself (then ERPNext's ID is not sent).",
+   "fieldname": "salarybox_auto_employee_id",
+   "fieldtype": "Check",
+   "label": "SalaryBox Auto Employee ID"
+  },
+  {
+   "default": "91",
+   "fieldname": "default_dial_code",
+   "fieldtype": "Data",
+   "label": "Default Dial Code"
+  },
+  {
+   "default": "1",
+   "fieldname": "sync_branch",
+   "fieldtype": "Check",
+   "label": "Send Branch"
+  },
+  {
+   "default": "1",
+   "fieldname": "sync_department",
+   "fieldtype": "Check",
+   "label": "Send Department"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "rules_section",
+   "fieldtype": "Section Break",
+   "label": "Punch Rules & Housekeeping"
+  },
+  {
+   "default": "2",
+   "fieldname": "repeat_window_minutes",
+   "fieldtype": "Int",
+   "label": "Ignore Repeat Punch Within (Minutes)",
+   "non_negative": 1
+  },
+  {
+   "default": "14",
+   "description": "An IN older than this without an OUT is treated as forgotten: the next punch is a new IN.",
+   "fieldname": "open_shift_limit_hours",
+   "fieldtype": "Int",
+   "label": "Open Shift Limit (Hours)",
+   "non_negative": 1
+  },
+  {
+   "default": "5",
+   "fieldname": "max_retries",
+   "fieldtype": "Int",
+   "label": "Max Retries for Failed Punches",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_rules",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "90",
+   "fieldname": "log_retention_days",
+   "fieldtype": "Int",
+   "label": "Keep Sync Logs (Days)",
+   "non_negative": 1
+  },
+  {
+   "default": "180",
+   "fieldname": "punch_retention_days",
+   "fieldtype": "Int",
+   "label": "Keep Processed Punches (Days)",
+   "non_negative": 1
+  },
+  {
+   "description": "When every source of a shift has synced, its Shift Type 'Last Sync of Checkin' moves forward so HRMS Auto Attendance can mark attendance.",
+   "fieldname": "shift_section",
+   "fieldtype": "Section Break",
+   "label": "Auto Attendance"
+  },
+  {
+   "fieldname": "shift_mappings",
+   "fieldtype": "Table",
+   "label": "Shift Sources",
+   "options": "Biometric Shift Mapping"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-07 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "B4Mattendance",
+ "name": "Biometric Integration Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

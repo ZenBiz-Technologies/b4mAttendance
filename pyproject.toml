@@ -3,12 +3,14 @@ name = "b4mattendance"
 authors = [
     { name = "sammish", email = "sammish.thundiyil@gmail.com"}
 ]
-description = "b4mAttendance"
+description = "Biometric attendance for ERPNext: central attendance API and ZKTeco devices into Employee Checkin"
 requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
     # "frappe~=16.0.0" # Installed and managed by bench.
+    "pyzk~=0.9",
+    "requests",
 ]
 
 [build-system]

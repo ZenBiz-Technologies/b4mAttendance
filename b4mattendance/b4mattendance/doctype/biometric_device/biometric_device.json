@@ -1,0 +1,298 @@
+{
+ "actions": [],
+ "autoname": "field:device_name",
+ "creation": "2026-12-07 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "device_section",
+  "device_name",
+  "enabled",
+  "status",
+  "column_break_dev",
+  "company",
+  "branch",
+  "location",
+  "connection_section",
+  "protocol",
+  "ip_address",
+  "port",
+  "column_break_conn",
+  "device_password",
+  "timeout",
+  "force_udp",
+  "punch_section",
+  "punch_direction",
+  "pull_frequency",
+  "import_from",
+  "timezone",
+  "column_break_punch",
+  "sync_employees",
+  "latitude",
+  "longitude",
+  "status_section",
+  "last_read",
+  "last_success",
+  "last_punch_time",
+  "column_break_status",
+  "serial_number",
+  "firmware",
+  "last_error",
+  "device_info"
+ ],
+ "fields": [
+  {
+   "fieldname": "device_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Saved as Device ID on every check-in from this device.",
+   "fieldname": "device_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Device Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "default": "Unknown",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Unknown\nOnline\nOffline",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_dev",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Branch",
+   "options": "Branch"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Location"
+  },
+  {
+   "fieldname": "connection_section",
+   "fieldtype": "Section Break",
+   "label": "Connection"
+  },
+  {
+   "default": "ZKTeco (ZK TCP/UDP)",
+   "fieldname": "protocol",
+   "fieldtype": "Select",
+   "label": "Protocol",
+   "options": "ZKTeco (ZK TCP/UDP)"
+  },
+  {
+   "fieldname": "ip_address",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "IP Address / Host",
+   "reqd": 1
+  },
+  {
+   "default": "4370",
+   "description": "4370 unless your router forwards another port to this device.",
+   "fieldname": "port",
+   "fieldtype": "Int",
+   "label": "Port"
+  },
+  {
+   "fieldname": "column_break_conn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Numeric comm key, if one is set on the device. Usually empty.",
+   "fieldname": "device_password",
+   "fieldtype": "Password",
+   "label": "Communication Key"
+  },
+  {
+   "default": "10",
+   "fieldname": "timeout",
+   "fieldtype": "Int",
+   "label": "Timeout (Seconds)"
+  },
+  {
+   "description": "Only for older firmware that does not speak TCP.",
+   "fieldname": "force_udp",
+   "fieldtype": "Check",
+   "label": "Use UDP"
+  },
+  {
+   "fieldname": "punch_section",
+   "fieldtype": "Section Break",
+   "label": "Punches"
+  },
+  {
+   "default": "AUTO",
+   "description": "AUTO: use the device's state key, otherwise alternate. IN/OUT: entry/exit-only door. None: leave blank for the Shift Type.",
+   "fieldname": "punch_direction",
+   "fieldtype": "Select",
+   "label": "In or Out",
+   "options": "AUTO\nIN\nOUT\nNone"
+  },
+  {
+   "default": "15",
+   "fieldname": "pull_frequency",
+   "fieldtype": "Int",
+   "label": "Read Every (Minutes)"
+  },
+  {
+   "description": "First read only: ignore older punches on the device.",
+   "fieldname": "import_from",
+   "fieldtype": "Datetime",
+   "label": "Import Punches From"
+  },
+  {
+   "description": "Empty if the device clock is in the site's time zone.",
+   "fieldname": "timezone",
+   "fieldtype": "Data",
+   "label": "Device Time Zone"
+  },
+  {
+   "fieldname": "column_break_punch",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Add, rename and remove users here when Employees change (needs the setting enabled).",
+   "fieldname": "sync_employees",
+   "fieldtype": "Check",
+   "label": "Push Employees to This Device"
+  },
+  {
+   "fieldname": "latitude",
+   "fieldtype": "Float",
+   "label": "Latitude",
+   "precision": "6"
+  },
+  {
+   "fieldname": "longitude",
+   "fieldtype": "Float",
+   "label": "Longitude",
+   "precision": "6"
+  },
+  {
+   "collapsible": 0,
+   "fieldname": "status_section",
+   "fieldtype": "Section Break",
+   "label": "Status"
+  },
+  {
+   "fieldname": "last_read",
+   "fieldtype": "Datetime",
+   "label": "Last Read",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_success",
+   "fieldtype": "Datetime",
+   "label": "Last Success",
+   "read_only": 1
+  },
+  {
+   "description": "The next read starts a day before this. Clear it to re-read the whole device.",
+   "fieldname": "last_punch_time",
+   "fieldtype": "Datetime",
+   "label": "Latest Punch Read"
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "serial_number",
+   "fieldtype": "Data",
+   "label": "Serial Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "firmware",
+   "fieldtype": "Data",
+   "label": "Firmware",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last Error",
+   "read_only": 1
+  },
+  {
+   "fieldname": "device_info",
+   "fieldtype": "Small Text",
+   "label": "Device Info",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-07 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "B4Mattendance",
+ "name": "Biometric Device",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "device_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "device_name"
+}

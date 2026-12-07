@@ -1,0 +1,259 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"b4mhead001\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Biometric attendance</b></span> <span class=\\\"text-muted\\\">Devices and the central attendance app, into Employee Checkin</span>\", \"col\": 12}}, {\"id\": \"b4msc00000\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Dashboard\", \"col\": 3}}, {\"id\": \"b4msc00001\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Pending punches\", \"col\": 3}}, {\"id\": \"b4msc00002\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Unmapped punches\", \"col\": 3}}, {\"id\": \"b4msc00003\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Failed punches\", \"col\": 3}}, {\"id\": \"b4msc00004\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Devices\", \"col\": 3}}, {\"id\": \"b4msc00005\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Employee Checkin\", \"col\": 3}}, {\"id\": \"b4msc00006\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sync logs\", \"col\": 3}}, {\"id\": \"b4msc00007\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Settings\", \"col\": 3}}, {\"id\": \"b4mspace01\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"b4mcard000\", \"type\": \"card\", \"data\": {\"card_name\": \"Collection\", \"col\": 6}}, {\"id\": \"b4mcard001\", \"type\": \"card\", \"data\": {\"card_name\": \"Attendance\", \"col\": 6}}, {\"id\": \"b4mcard002\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 6}}, {\"id\": \"b4mcard003\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 6}}]",
+ "creation": "2026-12-07 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "scan-face",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "Biometric Hub",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Collection",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Biometric Device",
+   "link_count": 0,
+   "link_to": "Biometric Device",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Biometric Punch",
+   "link_count": 0,
+   "link_to": "Biometric Punch",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Biometric Sync Log",
+   "link_count": 0,
+   "link_to": "Biometric Sync Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Attendance",
+   "link_count": 4,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Employee Checkin",
+   "link_count": 0,
+   "link_to": "Employee Checkin",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Attendance",
+   "link_count": 0,
+   "link_to": "Attendance",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Shift Type",
+   "link_count": 0,
+   "link_to": "Shift Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Employee",
+   "link_count": 0,
+   "link_to": "Employee",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Biometric Daily Punches",
+   "link_count": 0,
+   "link_to": "Biometric Daily Punches",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "Employee Checkin",
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Unmapped Biometric Users",
+   "link_count": 0,
+   "link_to": "Unmapped Biometric Users",
+   "link_type": "Report",
+   "onboard": 0,
+   "report_ref_doctype": "Biometric Punch",
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Biometric Integration Settings",
+   "link_count": 0,
+   "link_to": "Biometric Integration Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Shift Assignment",
+   "link_count": 0,
+   "link_to": "Shift Assignment",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Branch",
+   "link_count": 0,
+   "link_to": "Branch",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-07 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "B4Mattendance",
+ "name": "Biometric Hub",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "HR Manager"
+  },
+  {
+   "role": "HR User"
+  }
+ ],
+ "sequence_id": 30.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "",
+   "label": "Dashboard",
+   "link_to": "biometric-dashboard",
+   "type": "Page"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "format": "{} pending",
+   "label": "Pending punches",
+   "link_to": "Biometric Punch",
+   "stats_filter": "[[\"Biometric Punch\", \"status\", \"=\", \"Pending\", false]]",
+   "type": "DocType"
+  },
+  {
+   "color": "Yellow",
+   "doc_view": "List",
+   "format": "{} unmapped",
+   "label": "Unmapped punches",
+   "link_to": "Biometric Punch",
+   "stats_filter": "[[\"Biometric Punch\", \"status\", \"=\", \"Unmapped\", false]]",
+   "type": "DocType"
+  },
+  {
+   "color": "Red",
+   "doc_view": "List",
+   "format": "{} failed",
+   "label": "Failed punches",
+   "link_to": "Biometric Punch",
+   "stats_filter": "[[\"Biometric Punch\", \"status\", \"=\", \"Failed\", false]]",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "format": "{} offline",
+   "label": "Devices",
+   "link_to": "Biometric Device",
+   "stats_filter": "[[\"Biometric Device\", \"status\", \"=\", \"Offline\", false], [\"Biometric Device\", \"enabled\", \"=\", 1, false]]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Employee Checkin",
+   "link_to": "Employee Checkin",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Sync logs",
+   "link_to": "Biometric Sync Log",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Settings",
+   "link_to": "Biometric Integration Settings",
+   "type": "DocType"
+  }
+ ],
+ "title": "Biometric Hub"
+}
