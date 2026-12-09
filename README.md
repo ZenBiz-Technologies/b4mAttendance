@@ -22,12 +22,12 @@ Biometric attendance for ERPNext / Frappe HR v16. It collects punches and writes
 
 ### Desk (Frappe 16.5x)
 
-- Tile on `/desk` / Apps screen: **B4M Attendance**, which opens `/desk/biometric-hub`
-- Icon rail (Dock) with four sidebars: **Biometric Hub**, **Biometric Devices**, **Central Attendance** and **Biometric Setup**
+- Tile on `/desk` / Apps screen: **B4M Attendance**, which opens the **Biometric Attendance** workspace (`/desk/biometric-attendance`), with every list, report and setting pinned as shortcuts and link cards
+- Icon rail (Dock) with four sidebars: **Biometric Attendance**, **Biometric Devices**, **Central Attendance** and **Biometric Setup**
 - **Biometric Dashboard** page (`/desk/biometric-dashboard`): KPIs, check-ins per day, punches by source, device health, recent runs and unmapped IDs. It refreshes live when a sync finishes
 - Reports: *Biometric Daily Punches* (first IN, last OUT, hours) and *Unmapped Biometric Users*
 
-The desk files are generated from `scripts/gen_desk.py` (`SPEC` is the source of truth):
+The desk files and the workspace are generated from `scripts/gen_desk.py` (`SPEC` is the source of truth):
 
 ```bash
 python3 scripts/gen_desk.py && bench --site <site> migrate

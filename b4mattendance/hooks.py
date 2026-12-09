@@ -15,7 +15,7 @@ add_to_apps_screen = [
 		"name": app_name,
 		"logo": "/assets/b4mattendance/images/logo.svg",
 		"title": app_title,
-		"route": "/desk/biometric-hub",
+		"route": "/desk/biometric-attendance",
 		"has_permission": "b4mattendance.api.has_app_permission",
 	}
 ]
