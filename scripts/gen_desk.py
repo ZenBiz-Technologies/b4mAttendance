@@ -12,12 +12,13 @@ import re
 # ───────────────────────────── SPEC ─────────────────────────────
 SPEC = {
 	"app": "b4mattendance",
-	"app_title": "B4M Attendance",  # must match hooks.app_title
+	"app_title": "Attendance",  # must match hooks.app_title
 	"logo": "/assets/b4mattendance/images/logo.svg",
-	"tiles": [{"label": "B4M Attendance", "link": "auto"}],
+	"tiles": [{"label": "Attendance", "link": "auto"}],
 	"rail": [
 		{
 			"title": "Biometric Attendance",
+			"rail_label": "Attendance",  # shown on the icon rail; the title stays the URL
 			"module": "B4Mattendance",
 			"icon": "scan-face",
 			"items": [
@@ -101,7 +102,8 @@ SPEC = {
 # doctypes, so it must not be named after a DocType ("Attendance" would hide the
 # HRMS Attendance list).
 WORKSPACE = {
-	"name": "Biometric Attendance",
+	"name": "Biometric Attendance",  # the URL: /desk/biometric-attendance
+	"title": "Attendance",  # what the page shows
 	"module": "B4Mattendance",
 	"icon": "scan-face",
 	"heading": "Attendance",
@@ -313,7 +315,7 @@ dock.update(
 			"icon": r["icon"],
 			"link_type": "Sidebar",
 			"link_to": r["title"],
-			"title": r["title"],
+			"title": r.get("rail_label", r["title"]),
 		}
 		for r in SPEC["rail"]
 	],
@@ -394,7 +396,7 @@ for n, (card, items) in enumerate(WORKSPACE["cards"]):
 	content.append({"id": f"b4mcard{n:03d}", "type": "card", "data": {"card_name": card, "col": 4}})
 ws.update(
 	label=WORKSPACE["name"],
-	title=WORKSPACE["name"],
+	title=WORKSPACE["title"],
 	module=WORKSPACE["module"],
 	icon=WORKSPACE["icon"],
 	indicator_color="blue",

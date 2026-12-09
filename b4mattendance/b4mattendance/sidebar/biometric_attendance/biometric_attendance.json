@@ -1,6 +1,6 @@
 {
  "app": "b4mattendance",
- "creation": "2026-12-09 11:50:23.175472",
+ "creation": "2026-12-09 11:59:45.395472",
  "docstatus": 0,
  "doctype": "Sidebar",
  "header_icon": "scan-face",
@@ -203,7 +203,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-09 11:50:23.175472",
+ "modified": "2026-12-09 11:59:45.395472",
  "modified_by": "Administrator",
  "module": "B4Mattendance",
  "name": "Biometric Attendance",

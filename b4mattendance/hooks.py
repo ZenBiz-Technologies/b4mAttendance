@@ -1,5 +1,5 @@
 app_name = "b4mattendance"
-app_title = "B4M Attendance"
+app_title = "Attendance"
 app_publisher = "sammish"
 app_description = "Biometric attendance for ERPNext: central attendance API (SalaryBox / REST) and ZKTeco devices into Employee Checkin, with employee master sync."
 app_email = "sammish.thundiyil@gmail.com"

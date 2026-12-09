@@ -2,7 +2,7 @@
  "app": "b4mattendance",
  "charts": [],
  "content": "[{\"id\": \"b4mhead001\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Attendance</b></span> <span class=\\\"text-muted\\\">Biometric devices and SalaryBox, into Employee Checkin and Attendance</span>\", \"col\": 12}}, {\"id\": \"b4msc00000\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Dashboard\", \"col\": 3}}, {\"id\": \"b4msc00001\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Pending punches\", \"col\": 3}}, {\"id\": \"b4msc00002\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Unmapped punches\", \"col\": 3}}, {\"id\": \"b4msc00003\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Failed punches\", \"col\": 3}}, {\"id\": \"b4msc00004\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Devices\", \"col\": 3}}, {\"id\": \"b4msc00005\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Biometric Punches\", \"col\": 3}}, {\"id\": \"b4msc00006\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sync Logs\", \"col\": 3}}, {\"id\": \"b4msc00007\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Employee Checkin\", \"col\": 3}}, {\"id\": \"b4msc00008\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Attendance\", \"col\": 3}}, {\"id\": \"b4msc00009\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Employees\", \"col\": 3}}, {\"id\": \"b4msc00010\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Shift Type\", \"col\": 3}}, {\"id\": \"b4msc00011\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Daily Punches\", \"col\": 3}}, {\"id\": \"b4msc00012\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Unmapped Users\", \"col\": 3}}, {\"id\": \"b4msc00013\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Monthly Attendance Sheet\", \"col\": 3}}, {\"id\": \"b4msc00014\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Settings\", \"col\": 3}}, {\"id\": \"b4mspace01\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"b4mcard000\", \"type\": \"card\", \"data\": {\"card_name\": \"Biometric Collection\", \"col\": 4}}, {\"id\": \"b4mcard001\", \"type\": \"card\", \"data\": {\"card_name\": \"Check-ins & Attendance\", \"col\": 4}}, {\"id\": \"b4mcard002\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"b4mcard003\", \"type\": \"card\", \"data\": {\"card_name\": \"Shifts\", \"col\": 4}}, {\"id\": \"b4mcard004\", \"type\": \"card\", \"data\": {\"card_name\": \"Employees\", \"col\": 4}}, {\"id\": \"b4mcard005\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
- "creation": "2026-12-09 11:50:23.175472",
+ "creation": "2026-12-09 11:59:45.395472",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
@@ -423,7 +423,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-09 11:50:23.175472",
+ "modified": "2026-12-09 11:59:45.395472",
  "modified_by": "Administrator",
  "module": "B4Mattendance",
  "name": "Biometric Attendance",
@@ -618,5 +618,5 @@
    "type": "DocType"
   }
  ],
- "title": "Biometric Attendance"
+ "title": "Attendance"
 }

@@ -1,6 +1,6 @@
 {
  "app": "b4mattendance",
- "creation": "2026-12-09 11:50:23.175472",
+ "creation": "2026-12-09 11:59:45.395472",
  "docstatus": 0,
  "doctype": "Dock",
  "idx": 0,
@@ -11,7 +11,7 @@
    "icon": "scan-face",
    "link_to": "Biometric Attendance",
    "link_type": "Sidebar",
-   "title": "Biometric Attendance"
+   "title": "Attendance"
   },
   {
    "added": 0,
@@ -38,7 +38,7 @@
    "title": "Biometric Setup"
   }
  ],
- "modified": "2026-12-09 11:50:23.175472",
+ "modified": "2026-12-09 11:59:45.395472",
  "modified_by": "Administrator",
  "name": "b4mattendance",
  "owner": "Administrator",

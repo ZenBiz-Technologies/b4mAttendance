@@ -71,7 +71,7 @@ def after_install():
 		"  1. Biometric Integration Settings: pick the collection mode, add the central API key and/or\n"
 		"     Biometric Devices, then tick Enable.\n"
 		"  2. Employees: fill Attendance Device ID (device user ID) and/or SalaryBox ID.\n"
-		"  3. Open the B4M Attendance tile on /desk and press Sync Now.\n"
+		"  3. Open the Attendance tile on /desk and press Sync Now.\n"
 	)
 
 
