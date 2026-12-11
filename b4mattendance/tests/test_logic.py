@@ -172,5 +172,49 @@ class SalaryBoxBaseUrlTests(unittest.TestCase):
 		self.assertEqual(salarybox_base_url(None), "")
 
 
+class SalaryBoxNotFoundTests(unittest.TestCase):
+	"""A bare 404 is a wrong URL; SalaryBox's JSON 404 ("Invalid page.") means no rows."""
+
+	def provider(self, error):
+		from unittest import mock
+
+		from b4mattendance.biometric.providers.base import ProviderConfig
+		from b4mattendance.biometric.providers.salarybox import SalaryBoxProvider
+
+		config = ProviderConfig(
+			provider="SalaryBox",
+			base_url="https://api.salaryboxapp.com/v2/customer/v1",
+			api_key="k",
+			system_tz="UTC",
+		)
+		provider = SalaryBoxProvider(config)
+		provider.request = mock.Mock(side_effect=error)
+		return provider
+
+	def wrong_url(self):
+		from b4mattendance.biometric.providers.base import ProviderError
+
+		return ProviderError("GET returned HTTP 404: Not Found", status_code=404, details=None)
+
+	def no_rows(self):
+		from b4mattendance.biometric.providers.base import ProviderError
+
+		return ProviderError("Invalid page.", status_code=404, details={"message": "Invalid page."})
+
+	def test_wrong_url_fails_the_sync_and_the_test(self):
+		from b4mattendance.biometric.providers.base import ProviderError
+
+		with self.assertRaises(ProviderError):
+			list(self.provider(self.wrong_url()).fetch_punches(date(2026, 12, 1), date(2026, 12, 2)))
+		with self.assertRaises(ProviderError):
+			self.provider(self.wrong_url()).test_connection()
+
+	def test_no_punches_is_not_an_error(self):
+		self.assertEqual(
+			list(self.provider(self.no_rows()).fetch_punches(date(2026, 12, 1), date(2026, 12, 2))), []
+		)
+		self.assertIn("Connected", self.provider(self.no_rows()).test_connection())
+
+
 if __name__ == "__main__":
 	unittest.main()

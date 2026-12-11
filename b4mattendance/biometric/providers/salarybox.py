@@ -47,10 +47,19 @@ class SalaryBoxProvider(CentralProvider):
 		return {"Authorization": f"Api-Key {self.config.api_key}"}
 
 	def test_connection(self):
-		body = self.request("GET", "/company/")
-		data = (body or {}).get("data") or {}
-		name = data.get("name") or data.get("company_name") if isinstance(data, dict) else None
-		return f"Connected to SalaryBox{f' ({name})' if name else ''}."
+		# The same endpoint the sync reads, for one day and one row, so a pass here
+		# means the sync can read punches too.
+		today = date.today().isoformat()
+		params = {"start_date": today, "end_date": today, "page": 1, "page_size": 1}
+		try:
+			self.request("GET", "/attendance/time-entry", params=params)
+		except ProviderError as trouble:
+			# SalaryBox answers "Invalid page." (404, JSON) when there is nothing to list:
+			# the key and URL are right. A 404 without that body means a wrong URL.
+			message = (trouble.details or {}).get("message") if isinstance(trouble.details, dict) else None
+			if trouble.status_code != 404 or not message:
+				raise
+		return f"Connected to SalaryBox at {self.config.base_url}."
 
 	def fetch_punches(self, start: date, end: date):
 		page = 1
@@ -65,8 +74,11 @@ class SalaryBoxProvider(CentralProvider):
 			try:
 				body = self.request("GET", "/attendance/time-entry", params=params)
 			except ProviderError as trouble:
-				if trouble.status_code == 404 and page > 1:
-					return  # "Invalid page." past the last page
+				# "Invalid page." (404 with a JSON message): past the last page, or no
+				# punches at all on page 1. A bare 404 is a wrong URL and is raised.
+				said = trouble.details.get("message") if isinstance(trouble.details, dict) else None
+				if trouble.status_code == 404 and (page > 1 or said):
+					return
 				raise
 			yield from salarybox_punches(body or {}, self.config.system_tz)
 			if not (body or {}).get("next") or not (body or {}).get("data"):
