@@ -11,7 +11,7 @@ Two steps, kept apart on purpose:
 """
 
 import frappe
-from frappe.utils import cint, now_datetime
+from frappe.utils import cint, get_datetime, now_datetime
 
 from .normalize import ID_DEVICE, ID_EMPLOYEE, ID_SALARYBOX, NormalizedPunch
 from .punch_rules import BREAK_TYPES, REPEAT, DirectionRule, Reading, break_to_log_type
@@ -161,6 +161,14 @@ class Processor:
 			outcome, values = self._decide_and_store(punch)
 		except Exception as trouble:
 			frappe.db.rollback(save_point=savepoint)
+			if not cint(punch.retry_count):
+				# Only the first failure goes to the Error Log, with the traceback, so the
+				# hourly retries do not flood it. The punch keeps the short message.
+				frappe.log_error(
+					title=f"Biometric Punch {punch.name} could not be processed",
+					reference_doctype=PUNCH,
+					reference_name=punch.name,
+				)
 			outcome = "Failed"
 			values = {"error": str(trouble)[:1000], "retry_count": cint(punch.retry_count) + 1}
 		values.update({"status": outcome, "processed_on": now_datetime()})
@@ -222,12 +230,26 @@ class Processor:
 				"longitude": longitude or None,
 				"b4m_biometric_punch": punch.name,
 				"b4m_source": punch.source,
+				**site_time_fields(direction, punch.punch_time),
 			}
 		)
 		checkin.flags.ignore_permissions = True
 		checkin.insert()
 		self.latest[employee.name] = Reading(punch.punch_time, direction)
 		return "Processed", {**base, "log_type": direction or None, "employee_checkin": checkin.name}
+
+
+# Time fields some sites add to Employee Checkin (e.g. a customer app's own
+# check-in screen fills them). Their hooks can parse them on every save, so
+# a check-in made here fills them too, when the site has them.
+SITE_TIME_FIELDS = {"IN": "custom_in_time", "OUT": "custom_out_time"}
+
+
+def site_time_fields(log_type, moment) -> dict:
+	field = SITE_TIME_FIELDS.get(log_type or "")
+	if not field or not frappe.get_meta(CHECKIN).has_field(field):
+		return {}
+	return {field: get_datetime(moment).strftime("%H:%M:%S")}
 
 
 def process_pending(names=None, run=None) -> dict:
