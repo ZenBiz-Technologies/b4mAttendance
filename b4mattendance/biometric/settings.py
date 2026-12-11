@@ -3,7 +3,7 @@
 import frappe
 from frappe.utils import cint, get_system_timezone
 
-from .normalize import ID_DEVICE, ID_EMPLOYEE
+from .normalize import ID_DEVICE, ID_EMPLOYEE, salarybox_base_url
 from .providers import ProviderConfig
 
 SETTINGS = "Biometric Integration Settings"
@@ -36,7 +36,11 @@ def provider_config(settings=None) -> ProviderConfig:
 	is_salarybox = settings.central_provider == "SalaryBox"
 	return ProviderConfig(
 		provider=settings.central_provider or "SalaryBox",
-		base_url=(settings.api_base_url or (SALARYBOX_DEFAULT_URL if is_salarybox else "")).strip(),
+		base_url=(
+			(salarybox_base_url(settings.api_base_url) or SALARYBOX_DEFAULT_URL)
+			if is_salarybox
+			else (settings.api_base_url or "").strip()
+		),
 		api_key=settings.get_password("api_key", raise_exception=False) or "",
 		system_tz=get_system_timezone(),
 		client_platform=settings.client_platform or "ERPNext",

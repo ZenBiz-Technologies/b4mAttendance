@@ -166,6 +166,17 @@ def clean_phone(number: str, dial_code: str = "91") -> str:
 	return digits[:15]
 
 
+def salarybox_base_url(url: str | None) -> str:
+	"""The SalaryBox API root, even when an endpoint was pasted along with it.
+
+	``https://api.salaryboxapp.com/v2/customer/v1/attendance/time-entry`` becomes
+	``https://api.salaryboxapp.com/v2/customer/v1``; the app adds the endpoint itself.
+	"""
+	url = (url or "").strip().rstrip("/")
+	root = re.search(r"/v\d+/customer/v\d+", url)
+	return url[: root.end()] if root else url
+
+
 def salarybox_gender(gender: str | None) -> str | None:
 	if not gender:
 		return None

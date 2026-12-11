@@ -16,6 +16,7 @@ from b4mattendance.biometric.normalize import (
 	date_windows,
 	generic_punch,
 	normalize_type,
+	salarybox_base_url,
 	salarybox_punches,
 	to_local_naive,
 )
@@ -151,6 +152,24 @@ class NormalizeTests(unittest.TestCase):
 		self.assertEqual(clean_phone("+91 98765-43210"), "9876543210")
 		self.assertEqual(clean_phone("09876543210"), "9876543210")
 		self.assertEqual(clean_phone("0091 9876543210"), "9876543210")
+
+
+class SalaryBoxBaseUrlTests(unittest.TestCase):
+	root = "https://api.salaryboxapp.com/v2/customer/v1"
+
+	def test_endpoint_pasted_with_the_root_is_cut_off(self):
+		self.assertEqual(salarybox_base_url(self.root + "/attendance/time-entry"), self.root)
+		self.assertEqual(salarybox_base_url(self.root + "/staff/"), self.root)
+
+	def test_root_is_kept(self):
+		self.assertEqual(salarybox_base_url(self.root + "/"), self.root)
+		self.assertEqual(salarybox_base_url("  " + self.root), self.root)
+
+	def test_other_urls_and_blank(self):
+		self.assertEqual(
+			salarybox_base_url("https://sandbox.example.com/api"), "https://sandbox.example.com/api"
+		)
+		self.assertEqual(salarybox_base_url(None), "")
 
 
 if __name__ == "__main__":

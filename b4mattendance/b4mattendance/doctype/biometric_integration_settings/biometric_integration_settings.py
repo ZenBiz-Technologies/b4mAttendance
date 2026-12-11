@@ -7,9 +7,19 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from b4mattendance.biometric.normalize import salarybox_base_url
+
 
 class BiometricIntegrationSettings(Document):
 	def validate(self):
+		if self.central_provider == "SalaryBox" and self.api_base_url:
+			root = salarybox_base_url(self.api_base_url)
+			if root != self.api_base_url:
+				self.api_base_url = root
+				frappe.msgprint(
+					_("API Base URL set to {0}. The app adds the endpoint path itself.").format(root),
+					alert=True,
+				)
 		if self.central_timezone:
 			try:
 				ZoneInfo(self.central_timezone.strip())
