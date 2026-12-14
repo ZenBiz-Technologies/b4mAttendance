@@ -11,7 +11,7 @@ Two steps, kept apart on purpose:
 """
 
 import frappe
-from frappe.utils import cint, now_datetime
+from frappe.utils import cint, getdate, now_datetime
 
 from .normalize import ID_DEVICE, ID_EMPLOYEE, ID_SALARYBOX, NormalizedPunch
 from .punch_rules import BREAK_TYPES, REPEAT, DirectionRule, Reading, break_to_log_type
@@ -129,6 +129,7 @@ class Processor:
 		self._device_modes = {}
 		self._device_coords = {}
 		self.latest = {}  # employee -> Reading, the newest check-in this run knows of
+		self.days = set()  # (employee, date) of the check-ins this run made
 		self.tally = {"processed": 0, "duplicates": 0, "unmapped": 0, "ignored": 0, "failed": 0}
 
 	# -- lookups --------------------------------------------------------------
@@ -273,11 +274,18 @@ class Processor:
 		checkin.flags.ignore_permissions = True
 		checkin.insert()
 		self.latest[employee.name] = Reading(punch.punch_time, direction)
+		self.days.add((employee.name, getdate(punch.punch_time)))
 		return "Processed", {**base, "log_type": direction or None, "employee_checkin": checkin.name}
 
 
 def process_pending(names=None, run=None) -> dict:
-	tally = Processor().run(names)
+	processor = Processor()
+	tally = processor.run(names)
+	if processor.days:
+		# check-ins for days HRMS already marked Absent: mark those days again
+		from .attendance import reprocess_absent_days
+
+		reprocess_absent_days(processor.days)
 	if run:
 		run.count(
 			created=tally["processed"],

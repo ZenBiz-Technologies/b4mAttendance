@@ -79,6 +79,25 @@ def reprocess_punches(names):
 		return process_pending(names=names, run=run)
 
 
+@frappe.whitelist(methods=["POST"])
+def reprocess_attendance(from_date, to_date, employee=None):
+	"""Mark attendance again from check-ins for a period (optionally one employee)."""
+	require_manager()
+	if getdate(from_date) > getdate(to_date):
+		frappe.throw(_("From Date must be before To Date."))
+	frappe.enqueue(
+		"b4mattendance.biometric.attendance.run_reprocess",
+		queue="long",
+		timeout=3000,
+		job_id=f"b4m_attendance::{employee or 'all'}::{from_date}::{to_date}",
+		deduplicate=True,
+		from_date=from_date,
+		to_date=to_date,
+		employee=employee or None,
+	)
+	return _("Attendance reprocessing queued. See Sync Logs for the result.")
+
+
 @frappe.whitelist()
 def test_central_connection():
 	require_manager()

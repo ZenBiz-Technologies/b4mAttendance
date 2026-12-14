@@ -232,6 +232,116 @@ class TestBiometricIntegration(unittest.TestCase):
 		process_pending()
 		self.assertEqual(len([r for r in self.checkins() if r.time.date().day == 30]), 2)
 
+	def test_2c_late_punches_turn_absent_into_present(self):
+		"""HRMS marked a day Absent; punches (or HR's manual check-out) come later."""
+		from b4mattendance.biometric import attendance
+
+		shift = "B4M Test Shift"
+		if not frappe.db.exists("Shift Type", shift):
+			frappe.get_doc(
+				{
+					"doctype": "Shift Type",
+					"name": shift,
+					"start_time": "09:00:00",
+					"end_time": "18:00:00",
+					"enable_auto_attendance": 1,
+					"determine_check_in_and_check_out": "Alternating entries as IN and OUT during the same shift",
+					"working_hours_calculation_based_on": "First Check-in and Last Check-out",
+					"begin_check_in_before_shift_start_time": 60,
+					"allow_check_out_after_shift_end_time": 60,
+					"working_hours_threshold_for_half_day": 4,
+					"working_hours_threshold_for_absent": 2,
+					"process_attendance_after": "2026-12-03",
+					"last_sync_of_checkin": "2026-12-05 23:00:00",
+				}
+			).insert(ignore_permissions=True)
+		emp = self.employee.name
+		frappe.db.set_value("Employee", emp, "default_shift", shift)
+		absent = frappe.get_doc(
+			{
+				"doctype": "Attendance",
+				"employee": emp,
+				"attendance_date": "2026-12-04",
+				"status": "Absent",
+				"shift": shift,
+			}
+		)
+		absent.insert(ignore_permissions=True)
+		absent.submit()
+		frappe.db.commit()
+		try:
+			tz = get_system_timezone()
+			rows = [
+				{"employee_id": DEVICE_ID, "device_id": "GATE-1", "punch_datetime": "2026-12-04 09:02:00"},
+				{"employee_id": DEVICE_ID, "device_id": "GATE-1", "punch_datetime": "2026-12-04 18:05:00"},
+			]
+			ingest([generic_punch(r, tz, SOURCE_WEBHOOK, ID_DEVICE) for r in rows])
+			queued = []
+			with patch("frappe.enqueue", side_effect=lambda *a, **k: queued.append(k)):
+				process_pending()
+			job = next(k for k in queued if k.get("employee") == emp)
+			self.assertEqual((str(job["from_date"]), str(job["to_date"])), ("2026-12-04", "2026-12-04"))
+
+			attendance.run_reprocess(job["from_date"], job["to_date"], emp)
+			self.assertEqual(frappe.db.get_value("Attendance", absent.name, "docstatus"), 2)
+			day = frappe.get_all(
+				"Attendance",
+				filters={"employee": emp, "attendance_date": "2026-12-04", "docstatus": 1},
+				fields=["name", "status", "working_hours"],
+			)
+			self.assertEqual(len(day), 1)
+			self.assertEqual(day[0].status, "Present")
+			self.assertGreater(day[0].working_hours, 8)
+
+			# HR adds a missed check-out by hand on a day HRMS marked Half Day
+			frappe.get_doc(
+				{
+					"doctype": "Employee Checkin",
+					"employee": emp,
+					"time": "2026-12-05 09:00:00",
+					"log_type": "IN",
+				}
+			).insert(ignore_permissions=True)
+			frappe.get_doc(
+				{
+					"doctype": "Employee Checkin",
+					"employee": emp,
+					"time": "2026-12-05 12:00:00",
+					"log_type": "OUT",
+				}
+			).insert(ignore_permissions=True)
+			attendance.run_reprocess("2026-12-05", "2026-12-05", emp)
+			self.assertEqual(
+				frappe.db.get_value(
+					"Attendance", {"employee": emp, "attendance_date": "2026-12-05", "docstatus": 1}, "status"
+				),
+				"Half Day",
+			)
+			frappe.get_doc(
+				{
+					"doctype": "Employee Checkin",
+					"employee": emp,
+					"time": "2026-12-05 18:00:00",
+					"log_type": "OUT",
+				}
+			).insert(ignore_permissions=True)
+			tally = attendance.run_reprocess("2026-12-05", "2026-12-05", emp)
+			self.assertEqual(tally["attendance_cancelled"], 1)
+			self.assertEqual(
+				frappe.db.get_value(
+					"Attendance", {"employee": emp, "attendance_date": "2026-12-05", "docstatus": 1}, "status"
+				),
+				"Present",
+			)
+		finally:
+			frappe.db.set_value("Employee", emp, "default_shift", None)
+			for name in frappe.get_all("Attendance", {"employee": emp}, pluck="name"):
+				frappe.db.set_value("Employee Checkin", {"attendance": name}, "attendance", None)
+				frappe.db.delete("Attendance", {"name": name})
+			frappe.db.delete("Employee Checkin", {"employee": emp, "time": ["like", "2026-12-0%"]})
+			frappe.db.delete("Shift Type", shift)
+			frappe.db.commit()
+
 	def test_3_unmapped_punch_resolves_after_mapping(self):
 		frappe.db.set_value("Employee", self.employee.name, "b4m_salarybox_id", "SBXNOBODY01")
 		frappe.db.commit()

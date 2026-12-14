@@ -34,7 +34,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Sync Type",
-   "options": "Punch Pull\nPunch Processing\nEmployee Push\nDevice Action\nWebhook",
+   "options": "Punch Pull\nPunch Processing\nEmployee Push\nDevice Action\nWebhook\nAttendance Reprocess",
    "read_only": 1
   },
   {
@@ -166,7 +166,7 @@
  ],
  "in_create": 1,
  "links": [],
- "modified": "2026-12-07 12:00:00.000000",
+ "modified": "2026-12-14 14:56:46.053867",
  "modified_by": "Administrator",
  "module": "B4Mattendance",
  "name": "Biometric Sync Log",

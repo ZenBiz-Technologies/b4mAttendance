@@ -9,6 +9,7 @@ frappe.ui.form.on("Biometric Integration Settings", {
 			frm.add_custom_button(__("Sync Now"), () => call(frm, "sync_now"), __("Actions"));
 			frm.add_custom_button(__("Process Queue"), () => call(frm, "process_queue"), __("Actions"));
 		}
+		frm.add_custom_button(__("Reprocess Attendance"), () => reprocess_attendance(), __("Actions"));
 		if (frm.doc.collection_mode !== "Direct Devices") {
 			frm.add_custom_button(__("Test Central Connection"), () => {
 				frappe.call({
@@ -60,6 +61,26 @@ function backfill() {
 		primary_action_label: __("Queue"),
 		primary_action(values) {
 			frappe.call({ method: "b4mattendance.api.pull_central_range", args: values }).then(({ message }) => {
+				d.hide();
+				frappe.show_alert({ message, indicator: "green" });
+			});
+		},
+	});
+	d.show();
+}
+
+function reprocess_attendance(employee) {
+	const d = new frappe.ui.Dialog({
+		title: __("Reprocess Attendance"),
+		fields: [
+			{ fieldname: "from_date", fieldtype: "Date", label: __("From Date"), reqd: 1, default: frappe.datetime.add_days(frappe.datetime.get_today(), -7) },
+			{ fieldname: "to_date", fieldtype: "Date", label: __("To Date"), reqd: 1, default: frappe.datetime.add_days(frappe.datetime.get_today(), -1) },
+			{ fieldname: "employee", fieldtype: "Link", options: "Employee", label: __("Employee"), default: employee, description: __("Leave empty for all employees with check-ins in the period.") },
+			{ fieldtype: "HTML", options: `<p class="text-muted small">${__("Attendance made from check-ins, and Absent on days that have check-ins, is cancelled and marked again from the check-ins. Attendance from a Leave Application or an Attendance Request is kept.")}</p>` },
+		],
+		primary_action_label: __("Reprocess"),
+		primary_action(values) {
+			frappe.call({ method: "b4mattendance.api.reprocess_attendance", args: values }).then(({ message }) => {
 				d.hide();
 				frappe.show_alert({ message, indicator: "green" });
 			});
