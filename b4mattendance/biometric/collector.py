@@ -78,7 +78,10 @@ def pull_central(settings=None, from_date=None, to_date=None):
 
 		stored = ingest(punches, run)
 		run.count(fetched=stored["fetched"], duplicates=stored["duplicates"])
-		run.line(f"{stored['created']} new punches staged, {stored['duplicates']} already known")
+		run.line(
+			f"{stored['created']} new punches staged, {stored['duplicates']} already known"
+			+ (f", {stored['requeued']} without a check-in queued again" if stored["requeued"] else "")
+		)
 		frappe.db.set_single_value(
 			"Biometric Integration Settings",
 			{"last_central_sync": started, "last_central_status": f"OK - {stored['created']} new punches"},
@@ -148,7 +151,10 @@ def pull_device(device_name, full=False):
 		]
 		stored = ingest(punches, run)
 		run.count(fetched=stored["fetched"], duplicates=stored["duplicates"])
-		run.line(f"{len(raw)} punches read, {stored['created']} new, {stored['duplicates']} already known")
+		run.line(
+			f"{len(raw)} punches read, {stored['created']} new, {stored['duplicates']} already known"
+			+ (f", {stored['requeued']} without a check-in queued again" if stored["requeued"] else "")
+		)
 		latest = max((p.punch_time for p in punches), default=None)
 		values = {"status": "Online", "last_read": started, "last_success": started, "last_error": None}
 		if latest and (not device.last_punch_time or latest > get_datetime(device.last_punch_time)):

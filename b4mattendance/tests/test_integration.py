@@ -197,6 +197,41 @@ class TestBiometricIntegration(unittest.TestCase):
 		again = ingest([generic_punch(r, tz, SOURCE_WEBHOOK, ID_DEVICE) for r in rows])
 		self.assertEqual(again["created"], 0)
 
+	def test_2b_resync_fills_only_missing_checkins(self):
+		"""A back-dated re-sync re-processes Failed punches and deleted check-ins only."""
+		with patch("requests.Session.request", side_effect=salarybox_page):
+			collector.pull_central(from_date="2026-11-30", to_date="2026-11-30")
+		process_pending()
+		filters = {"biometric_user_id": SBID, "punch_type": ["in", ["IN", "OUT"]]}
+		punch_in, punch_out = frappe.get_all(
+			"Biometric Punch", filters=filters, fields=["name", "employee_checkin"], order_by="punch_time"
+		)
+		# OUT failed and used up its retries; IN's check-in was deleted by hand
+		frappe.db.set_value("Employee Checkin", punch_out.employee_checkin, "b4m_biometric_punch", None)
+		frappe.delete_doc("Employee Checkin", punch_out.employee_checkin, force=True, ignore_permissions=True)
+		frappe.db.set_value(
+			"Biometric Punch",
+			punch_out.name,
+			{"status": "Failed", "retry_count": 5, "employee_checkin": None, "error": "boom"},
+		)
+		frappe.delete_doc("Employee Checkin", punch_in.employee_checkin, force=True, ignore_permissions=True)
+		frappe.db.commit()
+		self.assertEqual(len([r for r in self.checkins() if r.time.date().day == 30]), 0)
+
+		with patch("requests.Session.request", side_effect=salarybox_page):
+			run = collector.pull_central(from_date="2026-11-30", to_date="2026-11-30")
+		self.assertTrue(any("2 without a check-in queued again" in line for line in run.lines))
+		process_pending()
+		day = [r for r in self.checkins() if r.time.date().day == 30]
+		self.assertEqual([r.log_type for r in day], ["IN", "OUT"])
+
+		# a further re-sync changes nothing
+		with patch("requests.Session.request", side_effect=salarybox_page):
+			run = collector.pull_central(from_date="2026-11-30", to_date="2026-11-30")
+		self.assertFalse(any("queued again" in line for line in run.lines))
+		process_pending()
+		self.assertEqual(len([r for r in self.checkins() if r.time.date().day == 30]), 2)
+
 	def test_3_unmapped_punch_resolves_after_mapping(self):
 		frappe.db.set_value("Employee", self.employee.name, "b4m_salarybox_id", "SBXNOBODY01")
 		frappe.db.commit()

@@ -32,8 +32,13 @@ REALTIME_EVENT = "b4m_biometric_update"
 # 1. ingest
 # ---------------------------------------------------------------------------
 def ingest(punches: list[NormalizedPunch], run=None) -> dict:
-	"""Store punches not seen before. Returns {"fetched", "created", "duplicates"}."""
-	result = {"fetched": len(punches), "created": 0, "duplicates": 0}
+	"""Store punches not seen before. Returns {"fetched", "created", "duplicates", "requeued"}.
+
+	A punch read again that is already stored but never became a check-in (it
+	Failed, or its Employee Checkin was deleted since) is put back in the queue,
+	so a back-dated re-sync fills in exactly what is missing.
+	"""
+	result = {"fetched": len(punches), "created": 0, "duplicates": 0, "requeued": 0}
 	by_key = {}
 	for punch in punches:
 		by_key.setdefault(punch.source_key, punch)
@@ -42,7 +47,13 @@ def ingest(punches: list[NormalizedPunch], run=None) -> dict:
 	keys = list(by_key)
 	for start in range(0, len(keys), BATCH):
 		chunk = keys[start : start + BATCH]
-		known = set(frappe.get_all(PUNCH, filters={"source_key": ["in", chunk]}, pluck="source_key"))
+		stored = frappe.get_all(
+			PUNCH,
+			filters={"source_key": ["in", chunk]},
+			fields=["name", "source_key", "status", "employee_checkin"],
+		)
+		known = {row.source_key for row in stored}
+		result["requeued"] += requeue_missing(stored)
 		for key in chunk:
 			if key in known:
 				result["duplicates"] += 1
@@ -74,6 +85,33 @@ def ingest(punches: list[NormalizedPunch], run=None) -> dict:
 				result["duplicates"] += 1  # another run stored it a moment ago
 		frappe.db.commit()
 	return result
+
+
+def requeue_missing(stored) -> int:
+	"""Put stored punches that have no Employee Checkin back to Pending.
+
+	Failed punches get a fresh set of retries; Processed punches whose check-in
+	was deleted are made again. Duplicate, Ignored, Unmapped and Pending ones are
+	left alone (Unmapped are retried hourly anyway).
+	"""
+	gone = set()
+	linked = [row.employee_checkin for row in stored if row.status == "Processed" and row.employee_checkin]
+	if linked:
+		gone = set(linked) - set(frappe.get_all(CHECKIN, filters={"name": ["in", linked]}, pluck="name"))
+	names = [
+		row.name
+		for row in stored
+		if row.status == "Failed"
+		or (row.status == "Processed" and (not row.employee_checkin or row.employee_checkin in gone))
+	]
+	for name in names:
+		frappe.db.set_value(
+			PUNCH,
+			name,
+			{"status": "Pending", "retry_count": 0, "error": None, "employee_checkin": None},
+			update_modified=False,
+		)
+	return len(names)
 
 
 # ---------------------------------------------------------------------------
