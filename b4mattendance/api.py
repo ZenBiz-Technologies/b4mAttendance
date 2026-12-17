@@ -296,11 +296,15 @@ def dashboard_data(days=14):
 		return frappe.db.count("Biometric Punch", {"status": status})
 
 	checkins_today = frappe.db.count("Employee Checkin", {"time": [">=", today]})
-	present_today = len(
-		frappe.get_all(
-			"Employee Checkin", filters={"time": [">=", today]}, fields=["employee"], group_by="employee"
+	punched_today = set(
+		frappe.db.sql_list(
+			"""select distinct c.employee from `tabEmployee Checkin` c
+			join `tabEmployee` e on e.name = c.employee
+			where c.time >= %s and e.status = 'Active'""",
+			today,
 		)
 	)
+	present_today = len(punched_today)
 	devices = frappe.get_all(
 		"Biometric Device",
 		fields=[
@@ -323,6 +327,37 @@ def dashboard_data(days=14):
 		"Employee", {"status": "Active", "attendance_device_id": ["is", "not set"]}
 	)
 	no_central_id = frappe.db.count("Employee", {"status": "Active", "b4m_salarybox_id": ["is", "not set"]})
+	inactive_employees = frappe.db.count("Employee", {"status": ["!=", "Active"]})
+	inactive_punches = frappe.db.count(
+		"Biometric Punch", {"status": "Ignored", "error": ["like", "Employee % is %"]}
+	)
+	employees = frappe.get_all(
+		"Employee",
+		filters={"status": "Active"},
+		fields=[
+			"name",
+			"employee_name",
+			"department",
+			"date_of_joining",
+			"attendance_device_id",
+			"b4m_salarybox_id",
+		],
+		order_by="name asc",
+	)
+	id_field = "attendance_device_id" if settings.collection_mode == "Direct Devices" else "b4m_salarybox_id"
+	linked = sum(1 for e in employees if e.get(id_field))
+	not_punched = [
+		{
+			"name": e.name,
+			"employee_name": e.employee_name,
+			"department": e.department,
+			"linked": bool(e.get(id_field)),
+		}
+		for e in employees
+		if e.name not in punched_today
+	]
+	# linked employees first: a missing punch from them is worth a look; unlinked ones cannot punch yet
+	not_punched.sort(key=lambda e: (not e["linked"], e["name"]))
 
 	start = add_days(today, -(days - 1))
 	daily = frappe.db.sql(
@@ -333,6 +368,21 @@ def dashboard_data(days=14):
 	)
 	by_day = {str(r.day): r for r in daily}
 	labels = [str(add_days(start, i)) for i in range(days)]
+	punched_by_day = {
+		str(r.day): cint(r.people)
+		for r in frappe.db.sql(
+			"""select date(c.time) as day, count(distinct c.employee) as people
+			from `tabEmployee Checkin` c join `tabEmployee` e on e.name = c.employee
+			where c.time >= %s and e.status = 'Active' group by date(c.time)""",
+			start,
+			as_dict=True,
+		)
+	}
+
+	def active_on(day):
+		day = getdate(day)
+		return sum(1 for e in employees if not e.date_of_joining or getdate(e.date_of_joining) <= day)
+
 	by_source = frappe.db.sql(
 		"""select source, count(*) as total from `tabBiometric Punch`
 		where punch_time >= %s group by source""",
@@ -388,12 +438,20 @@ def dashboard_data(days=14):
 			"devices_offline": sum(1 for d in devices if d.enabled and d.status == "Offline"),
 			"no_device_id": no_device_id,
 			"no_central_id": no_central_id,
+			"linked": linked,
+			"not_linked": active_employees - linked,
+			"not_punched_today": active_employees - present_today,
+			"inactive_employees": inactive_employees,
+			"inactive_punches": inactive_punches,
 		},
 		"chart": {
 			"labels": labels,
 			"checkins": [cint(by_day[d].total) if d in by_day else 0 for d in labels],
 			"people": [cint(by_day[d].people) if d in by_day else 0 for d in labels],
+			"punched": [punched_by_day.get(d, 0) for d in labels],
+			"not_punched": [max(active_on(d) - punched_by_day.get(d, 0), 0) for d in labels],
 		},
+		"not_punched": not_punched[:100],
 		"by_source": by_source,
 		"devices": devices,
 		"recent_logs": recent_logs,

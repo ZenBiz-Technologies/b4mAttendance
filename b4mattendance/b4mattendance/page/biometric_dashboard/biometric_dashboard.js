@@ -63,6 +63,9 @@ class B4MDashboard {
 			${this.banner(s, d.running)}
 			<div class="b4m-kpis">
 				${this.kpi(__("Check-ins today"), k.checkins_today, __("{0} of {1} employees", [k.present_today, k.active_employees]), "", ["List", "Employee Checkin", { time: [">=", frappe.datetime.get_today()] }])}
+				${this.kpi(__("Active employees"), k.active_employees, __("{0} linked to biometric · {1} not", [k.linked, k.not_linked]), "", ["List", "Employee", { status: "Active" }])}
+				${this.kpi(__("Not punched today"), k.not_punched_today, __("active employees"), k.not_punched_today ? "warn" : "good", null)}
+				${this.kpi(__("Inactive employees"), k.inactive_employees, __("{0} punches ignored", [k.inactive_punches]), "", ["List", "Biometric Punch", { status: "Ignored", error: ["like", "Employee % is %"] }])}
 				${this.kpi(__("Pending punches"), k.pending, __("waiting to be processed"), k.pending ? "warn" : "", ["List", "Biometric Punch", { status: "Pending" }])}
 				${this.kpi(__("Unmapped punches"), k.unmapped, __("no matching Employee"), k.unmapped ? "warn" : "", ["List", "Biometric Punch", { status: "Unmapped" }])}
 				${this.kpi(__("Failed punches"), k.failed, __("retried hourly"), k.failed ? "bad" : "", ["List", "Biometric Punch", { status: "Failed" }])}
@@ -75,6 +78,12 @@ class B4MDashboard {
 					<div class="body"><div class="b4m-chart"></div></div></div>
 				<div class="b4m-card"><h6>${__("Punches by source")}</h6><div class="body">${this.sources(d.by_source)}</div></div>
 			</div>
+			<div class="b4m-grid">
+				<div class="b4m-card"><h6>${__("Punched vs not punched")}<span class="text-muted small">${__("active employees, last {0} days", [this.days])}</span></h6>
+					<div class="body"><div class="b4m-chart-punched"></div></div></div>
+				<div class="b4m-card b4m-not-punched"><h6>${__("Not punched today")}<span class="text-muted small">${k.not_punched_today}</span></h6>
+					<div class="body">${this.not_punched(d.not_punched, k.not_punched_today)}</div></div>
+			</div>
 			<div class="b4m-card" style="margin-bottom:16px"><h6>${__("Devices")}<a href="/desk/biometric-device/new" class="small">${__("+ Add device")}</a></h6>
 				<div class="body">${this.devices(d.devices)}</div></div>
 			<div class="b4m-grid">
@@ -84,7 +93,39 @@ class B4MDashboard {
 					<div class="body">${this.unmapped(d.unmapped)}</div></div>
 			</div>`);
 		this.$body.find(".b4m-kpi[data-route]").on("click", (e) => frappe.set_route(...JSON.parse(e.currentTarget.dataset.route)));
+		this.$body.find(".b4m-kpi:not([data-route])").on("click", () =>
+			this.$body.find(".b4m-not-punched")[0].scrollIntoView({ behavior: "smooth" }));
 		this.chart(d.chart);
+		this.punched_chart(d.chart);
+	}
+
+	not_punched(rows, total) {
+		if (!rows.length) return `<div class="empty">${__("Every active employee has punched today")}</div>`;
+		return `<table><tbody>${rows.map((r) => `<tr>
+			<td><a href="/desk/employee/${encodeURIComponent(r.name)}">${esc(r.employee_name || r.name)}</a>
+				<div class="text-muted small">${esc(r.name)}${r.department ? ` · ${esc(r.department)}` : ""}</div></td>
+			<td class="num">${r.linked ? "" : `<span class="indicator-pill orange">${__("No biometric ID")}</span>`}</td>
+		</tr>`).join("")}</tbody></table>
+		${total > rows.length ? `<div class="text-muted small" style="padding:8px">${__("and {0} more", [total - rows.length])}</div>` : ""}`;
+	}
+
+	punched_chart(c) {
+		const el = this.$body.find(".b4m-chart-punched")[0];
+		if (!el) return;
+		new frappe.Chart(el, {
+			type: "bar",
+			height: 240,
+			colors: ["#29cd42", "#ff5858"],
+			axisOptions: { xIsSeries: 1, shortenYAxisNumbers: 1 },
+			barOptions: { stacked: 1, spaceRatio: 0.4 },
+			data: {
+				labels: c.labels.map((l) => frappe.datetime.str_to_user(l).slice(0, 5)),
+				datasets: [
+					{ name: __("Punched"), values: c.punched },
+					{ name: __("Not punched"), values: c.not_punched },
+				],
+			},
+		});
 	}
 
 	banner(s, running) {
@@ -102,7 +143,8 @@ class B4MDashboard {
 	}
 
 	kpi(label, value, hint, tone, route) {
-		return `<div class="b4m-kpi ${tone}" data-route='${esc(JSON.stringify(route))}'>
+		const attr = route ? ` data-route='${esc(JSON.stringify(route))}'` : "";
+		return `<div class="b4m-kpi ${tone}"${attr}>
 			<div class="label">${label}</div><div class="value">${esc(value)}</div><div class="hint">${hint}</div></div>`;
 	}
 
